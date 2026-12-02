@@ -220,4 +220,4 @@ Honest limits: the test provider only proves that the time passed, not that anyo
 
 ## Deploying (Vercel + Supabase)
 
-See [docs/DEPLOY.md](docs/DEPLOY.md). Local development stays on MySQL + disk (`DB_CLIENT=mysql`, `STORAGE_DRIVER=local`); production uses `DB_CLIENT=postgres` and `STORAGE_DRIVER=supabase`.
+See [docs/DEPLOY.md](docs/DEPLOY.md). Local development stays on MySQL + disk (`DB_CLIENT=mysql`, `STORAGE_DRIVER=local`); production uses `DB_CLIENT=postgres` and `STORAGE_DRIVER=r2` (Cloudflare R2 for files; Supabase remains the database).

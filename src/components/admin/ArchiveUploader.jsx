@@ -7,7 +7,7 @@ import styles from './Admin.module.css';
 
 /**
  * Uploads a ZIP with progress. Local storage: PUT /api/admin/themes/:id/archive (streamed to disk).
- * Supabase storage: signed direct upload to the private bucket, then …/archive/direct verifies
+ * Cloud storage (Supabase or R2): signed direct upload to the private bucket, then …/archive/direct verifies
  * size, ZIP signature and SHA-256 server-side. Either way the file is stored privately.
  */
 export default function ArchiveUploader({ themeId, maxMb, hasFile }) {
@@ -63,7 +63,10 @@ export default function ArchiveUploader({ themeId, maxMb, hasFile }) {
     const start = await postJson({ action: 'start' });
     let result;
     if (start.ok && start.data.mode === 'direct') {
-      const sent = await send('PUT', start.data.signedUrl, { 'Content-Type': 'application/zip', 'x-upsert': 'false' }, file);
+      const headers = start.data.headers && typeof start.data.headers === 'object'
+        ? start.data.headers
+        : { 'Content-Type': 'application/zip', 'x-upsert': 'false' };
+      const sent = await send('PUT', start.data.signedUrl, headers, file);
       if (!sent.ok) return setStatus({ state: 'error', message: sent.data.message || 'Upload to storage failed.', progress: 0 });
       setStatus({ state: 'uploading', message: 'Verifying…', progress: 100 });
       result = await postJson({ action: 'complete', path: start.data.path, fileName: file.name });

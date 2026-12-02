@@ -16,7 +16,7 @@ function cleanName(raw) {
 
 /**
  * POST /api/admin/themes/:id/archive/direct  (JSON)
- *   { action: "start" }                      → { mode: "direct", path, signedUrl }  (Supabase storage only)
+ *   { action: "start" }                      → { mode: "direct", path, signedUrl, headers }  (Supabase or R2)
  *   { action: "complete", path, fileName }   → verifies size, ZIP signature and SHA-256 server-side,
  *                                              moves it to a random private key and records it.
  * With local storage it answers 409 { mode: "server" } and the browser uses PUT …/archive instead.
@@ -42,7 +42,7 @@ export async function POST(request, { params }) {
   try {
     if (body?.action === 'start') {
       const upload = await storage.createArchiveUpload(randomUUID());
-      return Response.json({ ok: true, mode: 'direct', path: upload.path, signedUrl: upload.signedUrl, maxBytes: maxArchiveBytes() }, { headers: NO_STORE });
+      return Response.json({ ok: true, mode: 'direct', path: upload.path, signedUrl: upload.signedUrl, headers: upload.headers || { 'Content-Type': 'application/zip' }, maxBytes: maxArchiveBytes() }, { headers: NO_STORE });
     }
     if (body?.action === 'complete') {
       const storageKey = randomUUID();
