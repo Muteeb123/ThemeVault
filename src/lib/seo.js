@@ -1,6 +1,7 @@
 import { siteConfig } from '@/config/site';
 
 export function absoluteUrl(path = '/') {
+  if (typeof path === 'string' && /^https?:\/\//i.test(path)) return path;
   return `${siteConfig.url}${path.startsWith('/') ? path : `/${path}`}`;
 }
 

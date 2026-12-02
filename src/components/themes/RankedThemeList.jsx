@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import ThemeImage from '@/components/common/ThemeImage';
 import Link from 'next/link';
 import { Download } from 'lucide-react';
 import { formatNumber } from '@/utils/format';
@@ -12,7 +12,7 @@ export default function RankedThemeList({ themes }) {
           <span className={styles.rank} aria-hidden="true">
             {index + 1}
           </span>
-          <Image src={theme.thumbnail.src} alt="" width={240} height={150} sizes="120px" className={styles.thumb} loading="lazy" />
+          <ThemeImage src={theme.thumbnail.src} alt="" width={240} height={150} sizes="120px" className={styles.thumb} loading="lazy" />
           <div>
             <h3 className={styles.title}>
               <Link href={`/themes/${theme.slug}`} className={styles.link}>

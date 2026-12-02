@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Image from 'next/image';
+import ThemeImage from '@/components/common/ThemeImage';
 import { Maximize2 } from 'lucide-react';
 import Button from '@/components/common/Button';
 import ThemeLightbox from './ThemeLightbox';
@@ -40,7 +40,7 @@ export default function ThemeGallery({ screenshots, title }) {
           className={isTall ? `${styles.stage} ${styles.stageTall}` : styles.stage}
         >
           {/* unoptimized: files are already compressed WebP; skipping /_next/image avoids a second lossy encode. */}
-          <Image
+          <ThemeImage
             key={active.src}
             src={active.src}
             alt={active.alt}
@@ -84,7 +84,7 @@ export default function ThemeGallery({ screenshots, title }) {
                 onClick={() => setActiveIndex(index)}
                 onKeyDown={handleKeyDown}
               >
-                <Image
+                <ThemeImage
                   src={shot.src}
                   alt=""
                   width={320}

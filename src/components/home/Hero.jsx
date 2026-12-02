@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import ThemeImage from '@/components/common/ThemeImage';
 import { ArrowRight } from 'lucide-react';
 import { ButtonLink } from '@/components/common/Button';
 import { siteConfig } from '@/config/site';
@@ -17,7 +17,7 @@ export default function Hero({ wall = [] }) {
           <div className={styles.wall}>
             {wall.map((theme, index) => (
               <div key={theme.slug} className={styles.tile}>
-                <Image
+                <ThemeImage
                   src={theme.thumbnail.src}
                   alt=""
                   width={theme.thumbnail.width}

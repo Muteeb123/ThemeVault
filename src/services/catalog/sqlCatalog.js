@@ -1,6 +1,7 @@
 import 'server-only';
 import { parseJson, query } from '@/lib/db';
 import { siteConfig } from '@/config/site';
+import { publicMediaSrc } from '@/lib/mediaUrl';
 
 /**
  * MySQL catalog. Returns exactly the same public shapes as the Phase 1 seed catalog,
@@ -45,13 +46,13 @@ async function loadChildren(ids) {
   };
   return {
     features: group(featureRows, (row) => row.text),
-    screenshots: group(shotRows, (row) => ({ src: row.src, alt: row.alt, width: row.width, height: row.height })),
+    screenshots: group(shotRows, (row) => ({ src: publicMediaSrc(row.src), alt: row.alt, width: row.width, height: row.height })),
   };
 }
 
 function toPublicTheme(row, children) {
   const thumbnail = row.thumbnail_src
-    ? { src: row.thumbnail_src, alt: row.thumbnail_alt || `${row.title} preview`, width: row.thumbnail_width, height: row.thumbnail_height }
+    ? { src: publicMediaSrc(row.thumbnail_src), alt: row.thumbnail_alt || `${row.title} preview`, width: row.thumbnail_width, height: row.thumbnail_height }
     : null;
   const screenshots = children.screenshots.get(row.id) ?? [];
   return {

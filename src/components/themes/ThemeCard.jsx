@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import ThemeImage from '@/components/common/ThemeImage';
 import Link from 'next/link';
 import { Download } from 'lucide-react';
 import { formatCompactNumber } from '@/utils/format';
@@ -8,7 +8,7 @@ export default function ThemeCard({ theme, priority = false, headingLevel: Headi
   return (
     <article className={styles.card}>
       <div className={styles.media}>
-        <Image
+        <ThemeImage
           src={theme.thumbnail.src}
           alt={theme.thumbnail.alt}
           width={theme.thumbnail.width}
