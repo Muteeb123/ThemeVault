@@ -1,0 +1,99 @@
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Muted, padded frame. No shadow. The image fills the panel's inner width. */
+.panel {
+  position: relative;
+  padding: clamp(var(--space-6), 3vw, var(--space-8));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  margin: 0;
+}
+
+/* Portrait full-page shots: fill the width, cap height at 16:10, show the top. */
+.stageTall {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.mainImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+}
+
+.stageTall .mainImage {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.caption {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-overlay);
+  color: var(--color-on-primary);
+  font-size: var(--text-xs);
+  pointer-events: none;
+}
+
+.previewButton {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  min-height: 40px;
+  padding-inline: var(--space-3);
+  box-shadow: none;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.thumbButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: none;
+  overflow: hidden;
+  opacity: 0.7;
+  transition: opacity var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard);
+}
+
+.thumbButton:hover {
+  opacity: 1;
+}
+
+.thumbButton[aria-current='true'] {
+  border-color: var(--color-primary);
+  opacity: 1;
+}
+
+.thumbImage {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+}

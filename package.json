@@ -1,0 +1,31 @@
+{
+  "name": "themevault",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:seed": "node scripts/db-seed.mjs",
+    "db:reset": "node scripts/db-reset.mjs",
+    "admin:create": "node scripts/admin-create.mjs",
+    "db:cleanup-tokens": "node scripts/db-cleanup-tokens.mjs",
+    "themes:import": "node --import ./scripts/lib/node-hooks.mjs scripts/themes-import.mjs",
+    "themes:remove-demo": "node scripts/themes-remove-demo.mjs",
+    "themes:optimize-media": "node --import ./scripts/lib/node-hooks.mjs scripts/themes-optimize-media.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.85.0",
+    "mysql2": "^3.26.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6"
+  }
+}

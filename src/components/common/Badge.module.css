@@ -1,0 +1,45 @@
+/* Plain tag: no fill, thin neutral border, normal text. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* Tones only tint the text, never the background. */
+.warning {
+  color: var(--color-warning);
+}
+
+.success {
+  color: var(--color-success);
+}
+
+a.badge {
+  transition: border-color var(--duration-base) var(--ease-standard);
+}
+
+a.badge:hover {
+  border-color: var(--color-text-muted);
+}
+
+/* Accent: unboxed teal labels for the theme detail header and download panel. */
+.accent {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+}
+
+a.accent:hover {
+  color: var(--color-primary-hover);
+  border-color: transparent;
+}

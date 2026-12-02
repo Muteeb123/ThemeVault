@@ -1,0 +1,106 @@
+.form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  background: var(--color-surface);
+  transition: border-color var(--duration-base) var(--ease-standard);
+}
+
+.form:focus-within {
+  border-color: var(--color-primary);
+}
+
+.icon {
+  position: absolute;
+  left: var(--space-4);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-3) 0 calc(var(--space-4) + 26px);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-base);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
+
+.submit {
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+.submit:hover {
+  background: var(--color-button-primary-hover);
+}
+
+.large .input {
+  min-height: 52px;
+  font-size: var(--text-md);
+}
+
+.large .submit {
+  min-height: 52px;
+  padding-inline: var(--space-6);
+}
+
+/* Compact: toolbar field, ~42px tall, no separate Search button. */
+.compact {
+  padding: 0;
+  gap: 0;
+}
+
+.compact .icon {
+  left: var(--space-3);
+}
+
+.compact .input {
+  min-height: 42px;
+  padding: 0 var(--space-2) 0 calc(var(--space-3) + 26px);
+  font-size: var(--text-sm);
+}
+
+.iconSubmit {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  transition: background-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
+}
+
+.iconSubmit:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-primary);
+}

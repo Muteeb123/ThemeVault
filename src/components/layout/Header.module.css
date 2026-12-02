@@ -1,0 +1,82 @@
+/*
+ * Attached (top of page): full-width dark bar flush with the top edge.
+ * Floating (scrolled): inset rounded bar.
+ * Only clip-path (background layers) and transform (content) animate, so the
+ * switch never moves layout and causes no layout shift.
+ */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-header);
+  isolation: isolate;
+  height: calc(var(--header-height) + var(--header-offset));
+  pointer-events: none;
+}
+
+/* ::before draws the border colour, ::after the bar fill 1px inside it. */
+.header::before,
+.header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transition:
+    clip-path var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
+}
+
+.header::before {
+  background: var(--color-header-border);
+  clip-path: inset(0 0 var(--header-offset) 0 round 0);
+}
+
+.header::after {
+  background: var(--color-hero-bg);
+  clip-path: inset(0 0 calc(var(--header-offset) + 1px) 0 round 0);
+}
+
+/* On the home page the attached bar blends into the dark hero. */
+.header[data-over-hero='true']:not([data-floating='true'])::before,
+.header[data-over-hero='true']:not([data-floating='true'])::after {
+  background: transparent;
+}
+
+.header[data-floating='true']::before {
+  clip-path: inset(var(--header-offset) var(--container-padding) 0 var(--container-padding) round var(--radius-lg));
+}
+
+.header[data-floating='true']::after {
+  background: var(--color-header-bg);
+  backdrop-filter: blur(12px);
+  clip-path: inset(calc(var(--header-offset) + 1px) calc(var(--container-padding) + 1px) 1px calc(var(--container-padding) + 1px) round calc(var(--radius-lg) - 1px));
+}
+
+.bar {
+  --color-band-text: var(--color-on-dark);
+  --color-logo-accent: var(--color-accent-on-dark);
+  --color-focus-ring: var(--color-accent-on-dark);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--header-height);
+  padding: 0 calc(var(--container-padding) + var(--space-3));
+  color: var(--color-on-dark);
+  pointer-events: auto;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.header[data-floating='true'] .bar {
+  transform: translateY(var(--header-offset));
+}
+
+.menu {
+  margin-left: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .menu {
+    display: none;
+  }
+}

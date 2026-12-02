@@ -1,0 +1,140 @@
+/* Full-bleed dark hero; pulls itself up behind the floating header. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(560px, 78vh, 700px);
+  margin-top: calc(var(--header-space) * -1);
+  padding-block: calc(var(--header-space) + var(--space-10)) var(--space-16);
+  background: var(--color-hero-bg);
+  color: var(--color-on-dark);
+  overflow: hidden;
+}
+
+/* Decorative screenshot wall, tilted in 3D and anchored to the right. */
+.scene {
+  position: absolute;
+  inset: 0 0 0 34%;
+  z-index: -2;
+  perspective: 1600px;
+  perspective-origin: 70% 30%;
+}
+
+.wall {
+  position: absolute;
+  top: -18%;
+  left: 2%;
+  display: grid;
+  grid-template-columns: repeat(4, 300px);
+  gap: var(--space-5);
+  transform: rotateX(28deg) rotateY(-14deg) rotateZ(10deg);
+  transform-origin: 0 0;
+}
+
+.tile {
+  padding: 6px;
+  border: 1px solid var(--color-header-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-hero-bg-raised);
+}
+
+.tileImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  opacity: 0.85;
+}
+
+/* Legibility: fade the wall into the background on the left and bottom,
+   with a soft light falling from the top right. No glows. */
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, var(--color-hero-bg) 0%, var(--color-hero-bg) 30%, color-mix(in srgb, var(--color-hero-bg) 80%, transparent) 46%, color-mix(in srgb, var(--color-hero-bg) 10%, transparent) 75%, transparent 100%),
+    linear-gradient(0deg, var(--color-hero-bg) 0%, transparent 32%),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-hero-bg) 55%, transparent) 0%, transparent 22%),
+    radial-gradient(70% 80% at 92% 0%, color-mix(in srgb, var(--color-on-dark) 7%, transparent), transparent 70%);
+}
+
+.inner {
+  position: relative;
+  width: 100%;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 640px;
+}
+
+.title {
+  max-width: 12ch;
+  font-size: clamp(2.5rem, 1.2rem + 4vw, 4.5rem);
+  font-weight: var(--weight-bold);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: var(--color-on-dark);
+}
+
+.lead {
+  max-width: 40ch;
+  margin-top: var(--space-5);
+  font-size: var(--text-lg);
+  color: var(--color-on-dark-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+/* Tablet and phone: the wall sits faintly behind the text. */
+@media (max-width: 900px) {
+  .scene {
+    inset: 0;
+    opacity: 0.45;
+  }
+
+  .wall {
+    left: 20%;
+    grid-template-columns: repeat(3, 240px);
+  }
+
+  .tile:nth-child(n + 10) {
+    display: none;
+  }
+
+  .shade {
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--color-hero-bg) 92%, transparent) 0%, color-mix(in srgb, var(--color-hero-bg) 60%, transparent) 100%),
+      linear-gradient(0deg, var(--color-hero-bg) 0%, transparent 40%);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    min-height: 0;
+    padding-block: calc(var(--header-space) + var(--space-8)) var(--space-12);
+  }
+
+  .wall {
+    left: 30%;
+    grid-template-columns: repeat(2, 200px);
+  }
+
+  .tile:nth-child(n + 7) {
+    display: none;
+  }
+
+  .actions {
+    display: grid;
+    width: 100%;
+  }
+}

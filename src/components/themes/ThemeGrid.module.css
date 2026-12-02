@@ -1,0 +1,59 @@
+.grid {
+  display: grid;
+  /* Fill the available width: as many columns as fit the minimum card width. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr));
+  gap: var(--grid-gap);
+  list-style: none;
+}
+
+/* Phones: one card per row (min(100%, …) above handles the rest). */
+@media (max-width: 480px) {
+  .grid {
+    gap: var(--space-3);
+  }
+}
+
+.skeletonCard {
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.skeletonMedia,
+.skeletonLine {
+  background: linear-gradient(90deg, var(--color-skeleton) 0%, var(--color-skeleton-shine) 50%, var(--color-skeleton) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.skeletonMedia {
+  aspect-ratio: 4 / 3;
+}
+
+.skeletonBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.skeletonLine {
+  height: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.short {
+  width: 40%;
+}
+
+.medium {
+  width: 70%;
+  height: 18px;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
