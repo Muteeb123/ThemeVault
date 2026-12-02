@@ -1,5 +1,5 @@
 import { siteConfig } from '@/config/site';
-import { absoluteUrl } from '@/lib/seo';
+import { absoluteUrl, toIsoDay } from '@/lib/seo';
 
 export function websiteSchema() {
   return {
@@ -41,24 +41,35 @@ export function breadcrumbSchema(items) {
 
 /**
  * Theme details as a CreativeWork, with SoftwareApplication as an additional type.
- * Deliberately not Product/Offer/Review — no invented ratings or reviews.
+ * Deliberately not Product/Offer/Review — no invented ratings or prices.
  */
-export function themeSchema(theme) {
+export function themeSchema(theme, { description, keywords } = {}) {
+  const url = absoluteUrl(`/themes/${theme.slug}`);
   return {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     additionalType: 'https://schema.org/SoftwareApplication',
+    '@id': `${url}#theme`,
     name: theme.title,
-    description: theme.shortDescription,
-    url: absoluteUrl(`/themes/${theme.slug}`),
+    headline: `${theme.title} – free ${theme.technologyName} theme`,
+    description: description || theme.shortDescription,
+    abstract: theme.shortDescription,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: siteConfig.language,
     image: theme.screenshots.map((shot) => absoluteUrl(shot.src)),
+    ...(theme.thumbnail && { thumbnailUrl: absoluteUrl(theme.thumbnail.src) }),
     version: theme.version,
-    dateCreated: theme.createdAt,
-    dateModified: theme.updatedAt,
+    dateCreated: toIsoDay(theme.createdAt),
+    datePublished: toIsoDay(theme.createdAt),
+    dateModified: toIsoDay(theme.updatedAt),
     genre: theme.categoryName,
-    keywords: [theme.technologyName, theme.categoryName, 'website theme', 'template'].join(', '),
+    about: [theme.technologyName, theme.categoryName],
+    keywords: (keywords ?? [theme.technologyName, theme.categoryName, 'website theme', 'template']).join(', '),
     isAccessibleForFree: true,
     applicationCategory: 'WebApplication',
+    ...(theme.license?.name && { usageInfo: `${theme.license.name}. ${theme.license.summary ?? ''}`.trim() }),
+    ...(theme.file?.format && { encodingFormat: theme.file.format }),
     publisher: { '@type': 'Organization', name: siteConfig.name, url: siteConfig.url },
   };
 }

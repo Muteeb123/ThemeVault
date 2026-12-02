@@ -27,6 +27,14 @@
   contain: layout paint;
 }
 
+.network {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
 .house {
   display: flex;
   flex-wrap: wrap;

@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { AD_PLACEMENTS } from '@/config/advertisements';
 import { getProvider } from '@/services/ads/registry';
 import { adModes, getAdSettings } from '@/services/ads/settings';
+import AdSenseUnit from './AdSenseUnit';
 import styles from './AdSlot.module.css';
 
 /**
@@ -22,11 +23,13 @@ export default async function AdSlot({ placement }) {
 
   const label = settings.testMode || provider.id === 'test' ? 'Test advertisement' : 'Advertisement';
   const { creative } = descriptor;
+  const isNetwork = descriptor.kind === 'adsense';
 
   return (
     <aside className={[styles.slot, styles[config.layout]].join(' ')} aria-label={label} data-ad-placement={placement} data-ad-provider={provider.id}>
       <span className={styles.label}>{label}</span>
-      <div className={styles.container} style={{ minHeight: config.minHeight }}>
+      <div className={[styles.container, isNetwork ? styles.network : ''].join(' ')} style={{ minHeight: config.minHeight }}>
+        {isNetwork && <AdSenseUnit client={descriptor.client} slot={descriptor.slot} test={settings.testMode} />}
         {descriptor.kind === 'house' && (
           <div className={styles.house}>
             <p className={styles.title}>{creative.title}</p>

@@ -1,9 +1,10 @@
 import { FileWarning } from 'lucide-react';
+import AdSlot from '@/components/advertisements/AdSlot';
 import PageHeader from './PageHeader';
 import styles from './ContentPage.module.css';
 
 /** Shared layout for informational and legal pages. */
-export default function ContentPage({ title, lead, breadcrumbs, draft = false, updated, children }) {
+export default function ContentPage({ title, lead, breadcrumbs, draft = false, updated, showAd = true, children }) {
   return (
     <div className={`container ${styles.page}`}>
       <PageHeader
@@ -22,6 +23,7 @@ export default function ContentPage({ title, lead, breadcrumbs, draft = false, u
         </div>
       )}
       <div className={styles.prose}>{children}</div>
+      {showAd && <AdSlot placement="content-bottom" />}
     </div>
   );
 }

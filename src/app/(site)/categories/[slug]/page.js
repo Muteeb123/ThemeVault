@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import TaxonomyLanding from '@/components/content/TaxonomyLanding';
 import { buildCatalogHref, hasRefinements, parseCatalogParams } from '@/lib/catalogParams';
 import { buildMetadata } from '@/lib/seo';
+import { categorySeo } from '@/lib/seoContent';
 import { getCategories, getCategoryBySlug, getRelatedItems, getTechnologies } from '@/services/themeService';
 
 // Known slugs are prerendered; new ones render on demand and unknown slugs return a real 404.
@@ -19,9 +20,11 @@ export async function generateMetadata({ params, searchParams }) {
   const query = parseCatalogParams(await searchParams);
   const basePath = `/categories/${slug}`;
   const refined = hasRefinements({ ...query, category: '' });
+  const seo = categorySeo(category);
   return buildMetadata({
-    title: `${category.name} Themes${query.page > 1 ? ` — Page ${query.page}` : ''}`,
-    description: category.summary + ' Browse free, well-documented themes with clear licenses.',
+    title: `${seo.metaTitle}${query.page > 1 ? ` — Page ${query.page}` : ''}`,
+    description: seo.metaDescription,
+    keywords: seo.keywords,
     path: refined ? basePath : buildCatalogHref(basePath, {}, { page: query.page }),
     noIndex: refined,
   });

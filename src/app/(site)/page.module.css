@@ -39,3 +39,26 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.seo {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 80ch;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+
+.seo a {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.seo a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.seoTitle {
+  font-size: var(--text-2xl);
+  color: var(--color-text);
+}

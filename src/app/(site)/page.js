@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import AdSlot from '@/components/advertisements/AdSlot';
 import { ButtonLink } from '@/components/common/Button';
 import SectionHeader from '@/components/common/SectionHeader';
 import DownloadSteps from '@/components/home/DownloadSteps';
@@ -23,7 +25,9 @@ import {
 import styles from './page.module.css';
 
 export const metadata = buildMetadata({
-  description: siteConfig.description,
+  description:
+    'Free website themes and templates download for Shopify, WordPress, React, Next.js, Laravel, Bootstrap and HTML/CSS. No sign-up, clear licenses and secure downloads.',
+  keywords: siteConfig.seo.keywords,
   path: '/',
 });
 
@@ -50,6 +54,8 @@ export default async function HomePage() {
           <ThemeGrid themes={featured} priorityCount={0} />
         </section>
 
+        <AdSlot placement="home-top" />
+
         <section className={styles.section} aria-labelledby="trending-heading">
           <SectionHeader id="trending-heading" title="Trending themes" action={{ href: '/themes?sort=popular', label: 'View all' }} />
           <ThemeGrid themes={trending} />
@@ -59,6 +65,8 @@ export default async function HomePage() {
           <SectionHeader id="latest-heading" title="Latest themes" action={{ href: '/themes', label: 'View all' }} />
           <ThemeGrid themes={latest} />
         </section>
+
+        <AdSlot placement="home-middle" />
 
         <section className={styles.section} aria-labelledby="technologies-heading">
           <SectionHeader id="technologies-heading" title="By technology" action={{ href: '/technologies', label: 'All technologies' }} />
@@ -84,6 +92,34 @@ export default async function HomePage() {
           <SectionHeader id="process-heading" title="How free downloads work" description="Every file is delivered through a secure, single-use link." action={{ href: '/how-downloads-work', label: 'How downloads work' }} />
           <DownloadSteps />
         </section>
+
+        <section className={`${styles.section} ${styles.seo}`} aria-labelledby="seo-heading">
+          <h2 id="seo-heading" className={styles.seoTitle}>
+            Free website themes &amp; templates download
+          </h2>
+          <p>
+            {siteConfig.name} is a library of {allThemes.length} free website themes and templates you can download without paying or creating an account. Find{' '}
+            {technologies.map((technology, index) => (
+              <span key={technology.slug}>
+                {index > 0 && (index === technologies.length - 1 ? ' and ' : ', ')}
+                <Link href={`/technologies/${technology.slug}`}>free {technology.name} themes</Link>
+              </span>
+            ))}
+            , each with screenshots, a feature list, install steps and a clear license.
+          </p>
+          <p>
+            Browse by use case —{' '}
+            {categories.slice(0, 6).map((category, index) => (
+              <span key={category.slug}>
+                {index > 0 && ', '}
+                <Link href={`/categories/${category.slug}`}>{category.name.toLowerCase()} templates</Link>
+              </span>
+            ))}{' '}
+            and more. Every download is delivered through a private, single-use link, so you always get the original file.
+          </p>
+        </section>
+
+        <AdSlot placement="home-bottom" />
 
         <section className={styles.section} aria-labelledby="faq-heading">
           <SectionHeader id="faq-heading" title="Frequently asked questions" action={{ href: '/faq', label: 'All FAQs' }} />

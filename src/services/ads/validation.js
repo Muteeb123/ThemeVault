@@ -20,11 +20,14 @@ export function parseAdSettingsForm(formData, providers) {
 
   const provider = providers.find((item) => item.id === values.provider);
   if (!provider) errors.provider = 'Choose a provider.';
-  else if (!provider.configured) errors.provider = `${provider.name} is not configured yet. Only the built-in test provider can be used.`;
+  else if (!provider.configured) errors.provider = `${provider.name} is not configured yet (see .env.example).`;
   if (!Number.isInteger(minWatchSeconds) || minWatchSeconds < MIN_WATCH_BOUNDS.min || minWatchSeconds > MIN_WATCH_BOUNDS.max) {
     errors.minWatchSeconds = `Enter a whole number from ${MIN_WATCH_BOUNDS.min} to ${MIN_WATCH_BOUNDS.max}.`;
   }
   if (values.provider === 'test' && !values.testMode) errors.testMode = 'The built-in test provider always runs in test mode.';
   if (values.requireAdForDownload && !values.placementDownload) values.placementDownload = true; // requiring the ad implies showing it
+  if (provider && !provider.supports?.rewarded && values.placementDownload) {
+    errors.provider = `${provider.name} has no download-step ad. Turn off the download step and "Require a verified ad" to use it.`;
+  }
   return { values, errors };
 }

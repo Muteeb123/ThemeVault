@@ -56,8 +56,8 @@ export default function AdSettingsForm({ initialValues, providers, bounds }) {
           <Toggle name="adsEnabled" label="Enable ads (master switch)" defaultChecked={values.adsEnabled} />
           <fieldset className={styles.fieldset}>
             <legend className={styles.legend}>Placements</legend>
-            <Toggle name="placementListing" label="Theme listing (/themes, after the results)" defaultChecked={values.placementListing} />
-            <Toggle name="placementDetail" label="Theme page (under the download panel)" defaultChecked={values.placementDetail} />
+            <Toggle name="placementListing" label="Listing & site pages (home, /themes, categories, technologies, info pages)" defaultChecked={values.placementListing} />
+            <Toggle name="placementDetail" label="Theme pages (sidebar, after the description, above related themes)" defaultChecked={values.placementDetail} />
             <Toggle name="placementDownload" label="Download step (short ad before the file, can be skipped)" defaultChecked={values.placementDownload} />
             <Toggle
               name="requireAdForDownload"

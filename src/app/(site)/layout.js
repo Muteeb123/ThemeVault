@@ -1,22 +1,24 @@
 import SiteChrome from '@/components/layout/SiteChrome';
-import { siteConfig } from '@/config/site';
+import { adsenseClientId } from '@/lib/adsense';
 
 // Catalog pages are cached and refreshed every 5 minutes; admin edits revalidate immediately.
 export const revalidate = 300;
 
-export const metadata = {
-  other: {
-    'google-adsense-account': siteConfig.adsenseClient,
-  },
-};
+const adsenseClient = adsenseClientId();
 
+export const metadata = adsenseClient ? { other: { 'google-adsense-account': adsenseClient } } : {};
+
+/**
+ * The AdSense loader is always in the HTML of public pages (AdSense site verification needs it,
+ * and it runs Auto ads). Manual ad units in the slots only render when /admin/ads turns them on.
+ */
 export default function SiteLayout({ children }) {
-  const adsenseSrc = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsenseClient}`;
+  const adsenseSrc = adsenseClient && `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`;
 
   return (
     <>
       {/* Raw tag so AdSense site verification can see the client snippet in the HTML. /admin does not use this layout. */}
-      <script async src={adsenseSrc} crossOrigin="anonymous" />
+      {adsenseSrc && <script async src={adsenseSrc} crossOrigin="anonymous" />}
       <SiteChrome>{children}</SiteChrome>
     </>
   );

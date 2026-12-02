@@ -12,7 +12,10 @@ export default function robots() {
         allow: '/',
         disallow: ['/admin', '/admin/', '/api/', '/api/downloads/', '/download/', '/downloads/'],
       },
+      // AdSense's crawler reads page content to match ads; it must see every public page.
+      { userAgent: 'Mediapartners-Google', allow: '/', disallow: ['/api/', '/admin', '/admin/'] },
     ],
     sitemap: absoluteUrl('/sitemap.xml'),
+    host: absoluteUrl('/'),
   };
 }

@@ -1,0 +1,47 @@
+.article {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--section-gap);
+  max-width: 78ch;
+}
+
+.title {
+  font-size: var(--text-2xl);
+}
+
+.block {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.heading {
+  font-size: var(--text-xl);
+}
+
+.block:first-child .heading,
+.title + .block .heading {
+  font-size: var(--text-xl);
+}
+
+.paragraph {
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+  color: var(--color-text-secondary);
+  list-style: disc;
+}
+
+.faq {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.faqTitle {
+  font-size: var(--text-2xl);
+}

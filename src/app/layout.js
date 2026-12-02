@@ -4,6 +4,12 @@ import { fontVariables } from '@/lib/fonts';
 import '@/styles/tokens.css';
 import '@/styles/globals.css';
 
+const verification = {
+  ...(process.env.GOOGLE_SITE_VERIFICATION && { google: process.env.GOOGLE_SITE_VERIFICATION }),
+  ...(process.env.YANDEX_VERIFICATION && { yandex: process.env.YANDEX_VERIFICATION }),
+  ...(process.env.BING_SITE_VERIFICATION && { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }),
+};
+
 export const metadata = {
   metadataBase: new URL(siteConfig.url),
   title: { default: siteConfig.seo.defaultTitle, template: siteConfig.seo.titleTemplate },
@@ -11,6 +17,15 @@ export const metadata = {
   applicationName: siteConfig.name,
   keywords: siteConfig.seo.keywords,
   alternates: { canonical: '/' },
+  category: 'technology',
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+  },
+  ...(Object.keys(verification).length && { verification }),
   openGraph: {
     type: 'website',
     siteName: siteConfig.name,

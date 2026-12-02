@@ -6,12 +6,20 @@ import Badge from "@/components/common/Badge";
 import Breadcrumbs from "@/components/common/Breadcrumbs";
 import JsonLd from "@/components/common/JsonLd";
 import SectionHeader from "@/components/common/SectionHeader";
+import SeoArticle from "@/components/content/SeoArticle";
 import DownloadPanel from "@/components/downloads/DownloadPanel";
 import ThemeGallery from "@/components/themes/ThemeGallery";
 import ThemeGrid from "@/components/themes/ThemeGrid";
 import ThemeTabs from "@/components/themes/ThemeTabs";
 import { buildMetadata } from "@/lib/seo";
 import { themeSchema } from "@/lib/structuredData";
+import {
+  themeArticle,
+  themeFaqs,
+  themeKeywords,
+  themeMetaDescription,
+  themeMetaTitle,
+} from "@/lib/seoContent";
 import {
   getRelatedThemes,
   getThemeBySlug,
@@ -33,17 +41,20 @@ export async function generateMetadata({ params }) {
   if (!theme) return {};
   const shot = theme.screenshots[0];
   return buildMetadata({
-    title: `${theme.title} — Free ${theme.technologyName} ${theme.categoryName} Theme`,
-    description: theme.shortDescription,
+    title: themeMetaTitle(theme),
+    description: themeMetaDescription(theme),
+    keywords: themeKeywords(theme),
     path: `/themes/${theme.slug}`,
     type: "article",
+    publishedTime: theme.createdAt,
+    modifiedTime: theme.updatedAt,
     images: shot
       ? [
           {
             url: shot.src,
             width: shot.width,
             height: shot.height,
-            alt: shot.alt,
+            alt: shot.alt || `${theme.title} free ${theme.technologyName} theme preview`,
           },
         ]
       : [],
@@ -68,6 +79,7 @@ export default async function ThemeDetailPage({ params }) {
   const theme = await getThemeBySlug(slug);
   if (!theme) notFound();
   const related = await getRelatedThemes(theme, 8);
+  const faqs = themeFaqs(theme);
 
   return (
     <div className={styles.page}>
@@ -186,6 +198,8 @@ export default async function ThemeDetailPage({ params }) {
               },
             ].filter(Boolean)}
           />
+          <AdSlot placement="theme-in-content" />
+          <SeoArticle id="about-theme" sections={themeArticle(theme)} faqs={faqs} faqTitle={`${theme.title} FAQ`} />
         </div>
 
         <aside className={styles.sidebar}>
@@ -214,6 +228,8 @@ export default async function ThemeDetailPage({ params }) {
         </aside>
       </div>
 
+      <AdSlot placement="theme-bottom" />
+
       {related.length > 0 && (
         <section className={styles.related} aria-labelledby="related-heading">
           <SectionHeader
@@ -228,7 +244,7 @@ export default async function ThemeDetailPage({ params }) {
         </section>
       )}
 
-      <JsonLd data={themeSchema(theme)} />
+      <JsonLd data={themeSchema(theme, { description: themeMetaDescription(theme), keywords: themeKeywords(theme) })} />
     </div>
   );
 }
