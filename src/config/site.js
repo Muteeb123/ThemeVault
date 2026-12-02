@@ -4,7 +4,7 @@
  * navigation, footer, structured data and generated icons).
  */
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://themevault-six.vercel.app').replace(/\/$/, '');
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.themevault.tech').replace(/\/$/, '');
 
 export const siteConfig = {
   name: 'ThemeVault',
