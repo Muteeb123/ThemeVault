@@ -162,7 +162,7 @@ export async function getMostDownloadedThemes(limit = 5) {
 
 /** Related themes: same category first, then same technology, ranked by popularity. */
 export async function getRelatedThemes(theme, limit = 4) {
-  const score = '((c.slug = ?) * 2 + (g.slug = ?))';
+  const score = '(CASE WHEN c.slug = ? THEN 2 ELSE 0 END + CASE WHEN g.slug = ? THEN 1 ELSE 0 END)';
   const sql = `${THEME_SELECT} WHERE ${PUBLISHED} AND t.slug <> ? AND ${score} > 0 ORDER BY ${score} DESC, t.popularity_score DESC, t.id ASC LIMIT ?`;
   const rows = await query(sql, [theme.slug, theme.category, theme.technology, theme.category, theme.technology, limit]);
   return hydrate(rows);

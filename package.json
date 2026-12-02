@@ -18,11 +18,14 @@
     "themes:optimize-media": "node --import ./scripts/lib/node-hooks.mjs scripts/themes-optimize-media.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^1.85.0",
     "mysql2": "^3.26.0",
     "next": "16.4.6",
+    "pg": "^8.23.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "eslint": "^9",

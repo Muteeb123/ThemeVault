@@ -41,8 +41,10 @@ export async function attemptLogin(rawEmail, password) {
     await query('INSERT INTO login_attempts (email, ip, success, created_at) VALUES (?, ?, 0, UTC_TIMESTAMP())', [email, ip]);
     if (admin) {
       await query(
-        `UPDATE admins SET failed_attempts = failed_attempts + 1,
-           locked_until = IF(failed_attempts >= ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? MINUTE), locked_until)
+        // locked_until is assigned first and compares against the incremented count, so MySQL
+        // (left-to-right SET) and Postgres (old values) behave the same.
+        `UPDATE admins SET locked_until = CASE WHEN failed_attempts + 1 >= ? THEN DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? MINUTE) ELSE locked_until END,
+           failed_attempts = failed_attempts + 1
          WHERE id = ?`,
         [LOCKOUT.maxPerEmail, LOCKOUT.windowMinutes, admin.id],
       );

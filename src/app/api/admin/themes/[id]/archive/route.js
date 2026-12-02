@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { authorizeApiRequest } from '@/lib/auth/session';
 import { NO_STORE, jsonError } from '@/lib/http';
 import { archiveDir, archivePath, ensureDir, maxArchiveBytes } from '@/lib/storage/paths';
+import { getStorage } from '@/lib/storage/driver';
 import { getThemeRef, recordArchive } from '@/services/admin/themeAdmin';
 
 export const dynamic = 'force-dynamic';
@@ -40,6 +41,8 @@ function cleanName(raw) {
 export async function PUT(request, { params }) {
   const auth = await authorizeApiRequest(request);
   if (auth.response) return auth.response;
+  // Cloud storage: the browser uploads straight to the private bucket via …/archive/direct.
+  if (getStorage().directUploads) return Response.json({ ok: false, mode: 'direct', message: 'Use the direct upload flow.' }, { status: 409, headers: NO_STORE });
 
   const id = Number.parseInt((await params).id, 10);
   const theme = Number.isInteger(id) && id > 0 ? await getThemeRef(id) : null;

@@ -2,20 +2,21 @@
  * Seeds reference data (technologies, categories) from src/data, and — only with --demo —
  * the 24 bundled demo themes. Safe to re-run: rows are matched by slug and existing rows are
  * left untouched (INSERT … only when missing), so admin edits are never overwritten.
+ * Works with DB_CLIENT=mysql or postgres (one transaction).
  * Usage: npm run db:seed              (technologies and categories only)
  *        npm run db:seed -- --demo    (also the demo theme catalog)
  */
-import mysql from 'mysql2/promise';
-import { dbConfig, loadEnv } from './lib/env.mjs';
+import { loadEnv, openDb } from './lib/env.mjs';
 import { technologies } from '../src/data/technologies.js';
 import { categories } from '../src/data/categories.js';
 import { themes } from '../src/data/themes.js';
 
 loadEnv();
 const referenceOnly = !process.argv.includes('--demo');
-const connection = await mysql.createConnection(dbConfig());
+const db = await openDb();
 const counts = { technologies: 0, categories: 0, themes: 0 };
 
+let connection;
 async function insertIfMissing(table, slug, row) {
   const [existing] = await connection.query(`SELECT id FROM ${table} WHERE slug = ?`, [slug]);
   if (existing.length) return { id: existing[0].id, created: false };
@@ -24,7 +25,8 @@ async function insertIfMissing(table, slug, row) {
 }
 
 try {
-  await connection.beginTransaction();
+  await db.transaction(async (tx) => {
+  connection = tx;
 
   for (const [index, item] of technologies.entries()) {
     const { created } = await insertIfMissing('technologies', item.slug, {
@@ -100,12 +102,11 @@ try {
     }
   }
 
-  await connection.commit();
+  });
   console.log(`Seed complete. Added ${counts.technologies} technologies, ${counts.categories} categories, ${counts.themes} themes (existing rows left unchanged).`);
 } catch (error) {
-  await connection.rollback();
   console.error(`Seed failed: ${error.message}`);
   process.exitCode = 1;
 } finally {
-  await connection.end();
+  await db.close();
 }

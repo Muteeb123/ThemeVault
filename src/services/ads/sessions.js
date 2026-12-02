@@ -156,7 +156,7 @@ export async function getAdSessionStats(days = 7) {
   try {
     const [row] = await query(
       `SELECT COUNT(*) AS started, COUNT(completed_at) AS completed, COUNT(verified_at) AS verified, COUNT(consumed_at) AS consumed,
-              SUM(completed_at IS NULL AND expires_at <= UTC_TIMESTAMP(3)) AS abandoned
+              SUM(CASE WHEN completed_at IS NULL AND expires_at <= UTC_TIMESTAMP(3) THEN 1 ELSE 0 END) AS abandoned
        FROM ad_sessions WHERE started_at > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL ? DAY)`,
       [days],
     );

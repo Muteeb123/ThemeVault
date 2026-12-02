@@ -1,5 +1,5 @@
 import 'server-only';
-import { isDbConfigured, query } from '@/lib/db';
+import { dialect, isDbConfigured, query } from '@/lib/db';
 
 /**
  * Ad settings (single DB row, id = 1). A missing row or no database means everything is off.
@@ -64,7 +64,16 @@ export async function saveAdSettings(values, adminId) {
     test_mode: values.testMode ? 1 : 0,
     updated_by: adminId,
   };
-  await query('INSERT INTO ad_settings SET id = 1, ? ON DUPLICATE KEY UPDATE ?', [row, row]);
+  if (dialect() === 'postgres') {
+    const columns = Object.keys(row);
+    await query(
+      `INSERT INTO ad_settings (id, ${columns.join(', ')}) VALUES (1, ${columns.map(() => '?').join(', ')})
+       ON CONFLICT (id) DO UPDATE SET ${columns.map((column) => `${column} = EXCLUDED.${column}`).join(', ')}`,
+      Object.values(row),
+    );
+  } else {
+    await query('INSERT INTO ad_settings SET id = 1, ? ON DUPLICATE KEY UPDATE ?', [row, row]);
+  }
   globalThis.__themevaultAdSettings = null;
 }
 

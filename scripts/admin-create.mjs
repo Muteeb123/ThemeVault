@@ -5,8 +5,7 @@
  * Non-interactive (CI/tests): pipe three lines — email, name, password — into stdin.
  */
 import { createInterface } from 'node:readline';
-import mysql from 'mysql2/promise';
-import { dbConfig, loadEnv } from './lib/env.mjs';
+import { loadEnv, openDb } from './lib/env.mjs';
 import { PASSWORD_MIN_LENGTH, hashPassword } from '../src/lib/auth/password.mjs';
 
 loadEnv();
@@ -52,8 +51,8 @@ try {
   }
 
   const passwordHash = await hashPassword(password);
-  connection = await mysql.createConnection(dbConfig());
-  const [existing] = await connection.query('SELECT id FROM admins WHERE email = ?', [email]);
+  connection = await openDb();
+  const existing = await connection.query('SELECT id FROM admins WHERE email = ?', [email]);
   if (existing.length) {
     await connection.query('UPDATE admins SET name = ?, password_hash = ?, failed_attempts = 0, locked_until = NULL WHERE id = ?', [name, passwordHash, existing[0].id]);
     await connection.query('DELETE FROM admin_sessions WHERE admin_id = ?', [existing[0].id]);
@@ -67,5 +66,5 @@ try {
   process.exitCode = 1;
 } finally {
   prompt.close();
-  await connection?.end();
+  await connection?.close();
 }

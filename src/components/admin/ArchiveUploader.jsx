@@ -6,46 +6,80 @@ import { FileArchive, LoaderCircle } from 'lucide-react';
 import styles from './Admin.module.css';
 
 /**
- * Streams a ZIP to PUT /api/admin/themes/:id/archive with upload progress.
- * The server checks the size limit and ZIP signature again and stores it privately.
+ * Uploads a ZIP with progress. Local storage: PUT /api/admin/themes/:id/archive (streamed to disk).
+ * Supabase storage: signed direct upload to the private bucket, then …/archive/direct verifies
+ * size, ZIP signature and SHA-256 server-side. Either way the file is stored privately.
  */
 export default function ArchiveUploader({ themeId, maxMb, hasFile }) {
   const router = useRouter();
   const inputRef = useRef(null);
   const [status, setStatus] = useState({ state: 'idle', message: '', progress: 0 });
 
-  function upload(event) {
+  function send(method, url, headers, file) {
+    return new Promise((resolve) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open(method, url);
+      Object.entries(headers).forEach(([key, value]) => xhr.setRequestHeader(key, value));
+      xhr.upload.onprogress = (progressEvent) => {
+        if (progressEvent.lengthComputable) setStatus({ state: 'uploading', message: 'Uploading…', progress: Math.round((progressEvent.loaded / progressEvent.total) * 100) });
+      };
+      xhr.onload = () => {
+        let data = {};
+        try {
+          data = JSON.parse(xhr.responseText);
+        } catch {
+          /* ignore */
+        }
+        resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, data });
+      };
+      xhr.onerror = () => resolve({ ok: false, status: 0, data: { message: 'Upload failed. Check your connection and try again.' } });
+      xhr.send(file);
+    });
+  }
+
+  async function postJson(body) {
+    try {
+      const response = await fetch(`/api/admin/themes/${themeId}/archive/direct`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      return { ok: response.ok, status: response.status, data: await response.json().catch(() => ({})) };
+    } catch {
+      return { ok: false, status: 0, data: { message: 'Upload failed. Check your connection and try again.' } };
+    }
+  }
+
+  async function upload(event) {
     event.preventDefault();
     const file = inputRef.current?.files?.[0];
     if (!file) return setStatus({ state: 'error', message: 'Choose a ZIP file first.', progress: 0 });
     if (!file.name.toLowerCase().endsWith('.zip')) return setStatus({ state: 'error', message: 'Only .zip archives are accepted.', progress: 0 });
     if (file.size > maxMb * 1048576) return setStatus({ state: 'error', message: `Archives must be ${maxMb} MB or smaller.`, progress: 0 });
-
-    const xhr = new XMLHttpRequest();
-    xhr.open('PUT', `/api/admin/themes/${themeId}/archive`);
-    xhr.setRequestHeader('Content-Type', 'application/zip');
-    xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
-    xhr.upload.onprogress = (progressEvent) => {
-      if (progressEvent.lengthComputable) setStatus({ state: 'uploading', message: 'Uploading…', progress: Math.round((progressEvent.loaded / progressEvent.total) * 100) });
-    };
-    xhr.onload = () => {
-      let data = {};
-      try {
-        data = JSON.parse(xhr.responseText);
-      } catch {
-        /* ignore */
-      }
-      if (xhr.status >= 200 && xhr.status < 300) {
-        inputRef.current.value = '';
-        setStatus({ state: 'done', message: 'Archive uploaded and stored privately.', progress: 100 });
-        router.refresh();
-      } else {
-        setStatus({ state: 'error', message: data.message || 'Upload failed.', progress: 0 });
-      }
-    };
-    xhr.onerror = () => setStatus({ state: 'error', message: 'Upload failed. Check your connection and try again.', progress: 0 });
     setStatus({ state: 'uploading', message: 'Uploading…', progress: 0 });
-    xhr.send(file);
+
+    // Cloud storage: upload straight to the private bucket, then let the server verify it.
+    // Local storage answers 409 { mode: "server" } and the file streams through our own API.
+    const start = await postJson({ action: 'start' });
+    let result;
+    if (start.ok && start.data.mode === 'direct') {
+      const sent = await send('PUT', start.data.signedUrl, { 'Content-Type': 'application/zip', 'x-upsert': 'false' }, file);
+      if (!sent.ok) return setStatus({ state: 'error', message: sent.data.message || 'Upload to storage failed.', progress: 0 });
+      setStatus({ state: 'uploading', message: 'Verifying…', progress: 100 });
+      result = await postJson({ action: 'complete', path: start.data.path, fileName: file.name });
+    } else if (start.status === 409 && start.data.mode === 'server') {
+      result = await send('PUT', `/api/admin/themes/${themeId}/archive`, { 'Content-Type': 'application/zip', 'X-File-Name': encodeURIComponent(file.name) }, file);
+    } else {
+      result = start;
+    }
+
+    if (result.ok) {
+      inputRef.current.value = '';
+      setStatus({ state: 'done', message: 'Archive uploaded and stored privately.', progress: 100 });
+      router.refresh();
+    } else {
+      setStatus({ state: 'error', message: result.data.message || 'Upload failed.', progress: 0 });
+    }
   }
 
   const busy = status.state === 'uploading';

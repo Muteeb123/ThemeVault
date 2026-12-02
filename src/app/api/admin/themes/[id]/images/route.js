@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { writeFile } from 'node:fs/promises';
 import { revalidatePath } from 'next/cache';
 import { authorizeApiRequest } from '@/lib/auth/session';
 import { NO_STORE, jsonError } from '@/lib/http';
 import { IMAGE_RULES, readImageInfo } from '@/lib/storage/imageInfo';
-import { MAX_IMAGE_BYTES, MEDIA_URL_PREFIX, ensureDir, mediaDir, mediaPath } from '@/lib/storage/paths';
+import { MAX_IMAGE_BYTES, MEDIA_URL_PREFIX } from '@/lib/storage/paths';
+import { getStorage } from '@/lib/storage/driver';
 import { MAX_SCREENSHOT_WIDTH, MAX_THUMB_WIDTH, processImage } from '@/lib/storage/processImage';
 import { addScreenshot, countScreenshots, getThemeRef, setThumbnail } from '@/services/admin/themeAdmin';
 
@@ -53,8 +53,7 @@ export async function POST(request, { params }) {
   const processed = await processImage(buffer, { maxWidth: kind === 'thumbnail' ? MAX_THUMB_WIDTH : MAX_SCREENSHOT_WIDTH });
   const storageKey = randomUUID();
   const fileName = `${storageKey}.${processed.ext}`;
-  await ensureDir(mediaDir());
-  await writeFile(mediaPath(fileName), processed.buffer, { flag: 'wx' });
+  await getStorage().putMedia(fileName, processed.buffer);
   const image = { src: `${MEDIA_URL_PREFIX}${fileName}`, alt, width: processed.width, height: processed.height, storageKey };
 
   if (kind === 'thumbnail') await setThumbnail(id, image);

@@ -1,10 +1,9 @@
 import 'server-only';
-import { open } from 'node:fs/promises';
 import { isDbConfigured, query } from '@/lib/db';
 import { clientIpFrom } from '@/lib/http';
 import { downloadSettings } from '@/lib/downloads/config';
 import { TOKEN_PATTERN, anonymize, hashToken, newToken } from '@/lib/downloads/tokens';
-import { archivePath } from '@/lib/storage/paths';
+import { StorageNotFoundError, getStorage } from '@/lib/storage/driver';
 import { downloadConfig } from '@/config/downloads';
 import { getThemeFileStatus } from '@/services/themeService';
 import { canIssueDownload } from '@/services/downloadGate';
@@ -110,32 +109,38 @@ export async function redeemDownloadToken(token, request) {
   if (!row.live) return fail(410, 'expired', 'This download link has expired.', { theme });
   if (row.status !== 'published' || !row.file_available) return fail(404, 'unavailable', downloadConfig.messages.unavailable, { theme });
 
-  let handle;
+  // Prepare the delivery BEFORE consuming, so a missing file never burns the token:
+  // local disk → open stream; Supabase → 60-second signed URL of the private object.
+  const storage = getStorage();
+  const fileName = cleanFileName(row.slug, row.version);
+  let delivery;
   try {
-    handle = await open(archivePath(row.storage_key), 'r');
+    delivery = storage.directUploads
+      ? { kind: 'redirect', url: await storage.archiveDownloadUrl(row.storage_key, fileName), size: Number(row.size_bytes), close: async () => {} }
+      : { kind: 'stream', ...(await storage.openArchive(row.storage_key)) };
   } catch (error) {
-    console.error(`[ThemeVault] Download file missing for theme #${row.theme_id} (file #${row.file_id}): ${error.code || error.message}`);
+    if (!(error instanceof StorageNotFoundError)) throw error;
+    console.error(`[ThemeVault] Download file missing for theme #${row.theme_id} (file #${row.file_id})`);
     return fail(404, 'file_missing', downloadConfig.messages.unavailable, { theme });
   }
 
   try {
-    const { size } = await handle.stat();
     // Atomic single use: only one concurrent request can flip used_at.
     const result = await query(
       'UPDATE download_tokens SET used_at = UTC_TIMESTAMP(), redeemed_ip_hash = ? WHERE id = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP()',
       [anonymize(clientIpFrom(request.headers)), row.id],
     );
     if (result.affectedRows !== 1) {
-      await handle.close();
+      await delivery.close();
       return fail(410, 'used', 'This download link has already been used.', { theme });
     }
     await Promise.all([
       query('INSERT INTO download_events (theme_id, theme_file_id, file_version, created_at) VALUES (?, ?, ?, UTC_TIMESTAMP())', [row.theme_id, row.file_id, row.version]),
       query('UPDATE themes SET download_count = download_count + 1, updated_at = updated_at WHERE id = ?', [row.theme_id]),
     ]);
-    return { ok: true, handle, size, fileName: cleanFileName(row.slug, row.version) };
+    return { ok: true, delivery, size: delivery.size, fileName };
   } catch (error) {
-    await handle.close().catch(() => {});
+    await delivery.close().catch(() => {});
     throw error;
   }
 }

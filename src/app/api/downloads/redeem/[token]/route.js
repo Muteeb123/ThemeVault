@@ -1,4 +1,3 @@
-import { Readable } from 'node:stream';
 import { downloadErrorHtml } from '@/lib/downloads/errorPage';
 import { redeemDownloadToken } from '@/services/downloadService';
 
@@ -38,8 +37,11 @@ export async function GET(request, { params }) {
   }
   if (!result.ok) return failure(request, result);
 
-  const stream = result.handle.createReadStream();
-  return new Response(Readable.toWeb(stream), {
+  if (result.delivery.kind === 'redirect') {
+    // Token already consumed; the signed URL is valid for 60 seconds and is never cached or logged.
+    return new Response(null, { status: 302, headers: { ...BASE_HEADERS, Location: result.delivery.url } });
+  }
+  return new Response(result.delivery.stream, {
     status: 200,
     headers: {
       ...BASE_HEADERS,

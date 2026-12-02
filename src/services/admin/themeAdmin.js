@@ -1,7 +1,7 @@
 import 'server-only';
-import { unlink } from 'node:fs/promises';
-import { parseJson, query, transaction } from '@/lib/db';
-import { MEDIA_URL_PREFIX, archivePath, mediaPath } from '@/lib/storage/paths';
+import { dialect, parseJson, query, transaction } from '@/lib/db';
+import { MEDIA_URL_PREFIX } from '@/lib/storage/paths';
+import { getStorage } from '@/lib/storage/driver';
 
 /** Admin-side theme data access (includes drafts). Storage keys never leave the server. */
 
@@ -131,7 +131,13 @@ async function replaceFeatures(connection, themeId, features) {
 export async function createTheme(values) {
   return transaction(async (connection) => {
     const { techId, catId } = await resolveTaxonomyIds(connection, values);
-    const [[{ next }]] = await connection.query("SELECT COALESCE(MAX(CAST(SUBSTRING(public_id, 4) AS UNSIGNED)), 0) + 1 AS next FROM themes WHERE public_id LIKE 'tv-%' FOR UPDATE");
+    // Serialise public_id allocation. Postgres does not allow FOR UPDATE with aggregates, so it
+    // takes a transaction-scoped advisory lock instead (released on COMMIT/ROLLBACK).
+    const pg = dialect() === 'postgres';
+    if (pg) await connection.query('SELECT pg_advisory_xact_lock(?)', [7305001]);
+    const [[{ next }]] = await connection.query(
+      `SELECT COALESCE(MAX(CAST(SUBSTRING(public_id, 4) AS UNSIGNED)), 0) + 1 AS next FROM themes WHERE public_id LIKE 'tv-%'${pg ? '' : ' FOR UPDATE'}`,
+    );
     const today = new Date().toISOString().slice(0, 10);
     const [result] = await connection.query('INSERT INTO themes SET ?', [
       { ...themeColumns(values, techId, catId), public_id: `tv-${String(next).padStart(4, '0')}`, published_on: today, content_updated_on: today },
@@ -153,8 +159,9 @@ export async function updateTheme(id, values) {
 /** Removes a stored file and ignores "already gone". Only uploaded media (/media/…) and private archives are deleted. */
 export async function removeStoredFile(kind, keyOrSrc) {
   try {
-    if (kind === 'archive') await unlink(archivePath(keyOrSrc));
-    else if (typeof keyOrSrc === 'string' && keyOrSrc.startsWith(MEDIA_URL_PREFIX)) await unlink(mediaPath(keyOrSrc.slice(MEDIA_URL_PREFIX.length)));
+    const storage = getStorage();
+    if (kind === 'archive') await storage.removeArchive(keyOrSrc);
+    else if (typeof keyOrSrc === 'string' && keyOrSrc.startsWith(MEDIA_URL_PREFIX)) await storage.removeMedia(keyOrSrc.slice(MEDIA_URL_PREFIX.length));
   } catch (error) {
     if (error.code !== 'ENOENT') console.error(`[ThemeVault] Could not remove stored ${kind}: ${error.message}`);
   }

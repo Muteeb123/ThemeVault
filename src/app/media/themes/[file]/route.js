@@ -1,5 +1,5 @@
-import { readFile } from 'node:fs/promises';
-import { MEDIA_FILE, mediaPath } from '@/lib/storage/paths';
+import { MEDIA_FILE } from '@/lib/storage/paths';
+import { getStorage } from '@/lib/storage/driver';
 
 /**
  * GET /media/themes/:file — serves admin-uploaded preview images (thumbnails, screenshots).
@@ -12,7 +12,7 @@ export async function GET(_request, { params }) {
   const match = MEDIA_FILE.exec(file);
   if (!match) return new Response('Not found', { status: 404 });
   try {
-    const body = await readFile(mediaPath(file));
+    const body = await getStorage().readMedia(file);
     return new Response(body, {
       headers: {
         'Content-Type': TYPES[match[2]],

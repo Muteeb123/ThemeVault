@@ -217,3 +217,7 @@ Honest limits: the test provider only proves that the time passed, not that anyo
 - `src/components/advertisements/AdSlot.jsx` — server component; renders nothing at all when off, otherwise a labelled slot with reserved height (no layout shift).
 - `src/components/downloads/AdCountdown.jsx` — the download ad dialog.
 - Ad routes live under `/api/` (noindex, `no-store`, disallowed in robots.txt). `npm run db:cleanup-tokens` also deletes ad sessions older than 8 days.
+
+## Deploying (Vercel + Supabase)
+
+See [docs/DEPLOY.md](docs/DEPLOY.md). Local development stays on MySQL + disk (`DB_CLIENT=mysql`, `STORAGE_DRIVER=local`); production uses `DB_CLIENT=postgres` and `STORAGE_DRIVER=supabase`.
