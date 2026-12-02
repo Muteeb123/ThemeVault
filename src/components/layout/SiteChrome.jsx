@@ -1,7 +1,5 @@
 import Header from './Header';
 import Footer from './Footer';
-import JsonLd from '@/components/common/JsonLd';
-import { organizationSchema, websiteSchema } from '@/lib/structuredData';
 
 /** Public site frame: skip link, header, main landmark and footer. Not used by /admin. */
 export default function SiteChrome({ children }) {
@@ -15,7 +13,6 @@ export default function SiteChrome({ children }) {
         {children}
       </main>
       <Footer />
-      <JsonLd data={[websiteSchema(), organizationSchema()]} />
     </>
   );
 }

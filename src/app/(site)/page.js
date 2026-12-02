@@ -5,10 +5,12 @@ import FaqList from '@/components/home/FaqList';
 import Hero from '@/components/home/Hero';
 import TaxonomyGrid from '@/components/home/TaxonomyGrid';
 import RankedThemeList from '@/components/themes/RankedThemeList';
+import JsonLd from '@/components/common/JsonLd';
 import ThemeGrid from '@/components/themes/ThemeGrid';
-import { faqs } from '@/data/faqs';
 import { siteConfig } from '@/config/site';
+import { faqs } from '@/data/faqs';
 import { buildMetadata } from '@/lib/seo';
+import { faqSchema, organizationSchema, websiteSchema } from '@/lib/structuredData';
 import {
   getAllThemes,
   getCategories,
@@ -39,6 +41,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={[websiteSchema(), organizationSchema()]} />
       <Hero wall={[...featured, ...allThemes.filter((theme) => !theme.isFeatured)].slice(0, 12)} />
 
       <div className="container">
@@ -85,6 +88,7 @@ export default async function HomePage() {
         <section className={styles.section} aria-labelledby="faq-heading">
           <SectionHeader id="faq-heading" title="Frequently asked questions" action={{ href: '/faq', label: 'All FAQs' }} />
           <FaqList faqs={faqs.slice(0, 5)} />
+          <JsonLd data={faqSchema(faqs.slice(0, 5))} />
         </section>
 
         <section className={styles.cta} aria-labelledby="cta-heading">

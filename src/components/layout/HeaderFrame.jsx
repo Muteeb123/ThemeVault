@@ -4,21 +4,21 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import styles from './Header.module.css';
 
-const FLOAT_AFTER = 24; // px scrolled before the bar detaches and floats
+const SCROLL_AFTER = 8; // px scrolled before the bar gains a solid/blurred background
 
 /**
- * Header wrapper: full-width and attached at the top of the page, a floating inset bar
- * once the page is scrolled. Height never changes, so content does not move.
+ * Full-width sticky header. Transparent and borderless at the top of the home hero;
+ * a solid, blurred bar with a bottom border after scrolling (and on other pages).
  */
 export default function HeaderFrame({ children }) {
   const pathname = usePathname();
-  const [floating, setFloating] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      setFloating(window.scrollY > FLOAT_AFTER);
+      setScrolled(window.scrollY > SCROLL_AFTER);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -29,10 +29,10 @@ export default function HeaderFrame({ children }) {
       window.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [pathname]);
 
   return (
-    <header className={styles.header} data-floating={floating ? 'true' : 'false'} data-over-hero={pathname === '/' ? 'true' : 'false'}>
+    <header className={styles.header} data-scrolled={scrolled ? 'true' : 'false'} data-over-hero={pathname === '/' ? 'true' : 'false'}>
       {children}
     </header>
   );

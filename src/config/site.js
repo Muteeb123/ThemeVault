@@ -4,7 +4,7 @@
  * navigation, footer, structured data and generated icons).
  */
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://themevault-six.vercel.app').replace(/\/$/, '');
 
 export const siteConfig = {
   name: 'ThemeVault',
@@ -15,6 +15,9 @@ export const siteConfig = {
   url: siteUrl,
   locale: 'en_US',
   language: 'en',
+
+  // AdSense publisher id (ca-pub-…). Used in the public-site head snippet and account meta tag.
+  adsenseClient: 'ca-pub-9676179111070538',
 
   // Leave empty until a real, monitored address exists. Pages show a
   // "coming soon" notice instead of inventing contact details.

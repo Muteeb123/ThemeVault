@@ -1,0 +1,7 @@
+/* TEAM */
+Site: ThemeVault
+Contact: see /contact
+
+/* SITE */
+Standards: HTML5, CSS, JavaScript
+Components: Next.js, React

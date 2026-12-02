@@ -25,8 +25,6 @@ body {
 
 .site-main {
   flex: 1;
-  /* The header floats above the page; reserve its space. The home hero pulls itself up behind it. */
-  padding-top: var(--header-space);
 }
 
 h1,

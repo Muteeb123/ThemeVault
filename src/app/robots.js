@@ -10,7 +10,7 @@ export default function robots() {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/admin', '/admin/', '/download/', '/downloads/'],
+        disallow: ['/admin', '/admin/', '/api/', '/api/downloads/', '/download/', '/downloads/'],
       },
     ],
     sitemap: absoluteUrl('/sitemap.xml'),

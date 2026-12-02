@@ -1,4 +1,4 @@
-/* Full-bleed dark hero; pulls itself up behind the floating header. */
+/* Full-bleed dark hero; pulls itself up behind the sticky header. */
 .hero {
   position: relative;
   isolation: isolate;

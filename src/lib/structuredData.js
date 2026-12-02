@@ -39,11 +39,15 @@ export function breadcrumbSchema(items) {
   };
 }
 
-/** Theme details as a CreativeWork — deliberately not Product/Offer/Review. */
+/**
+ * Theme details as a CreativeWork, with SoftwareApplication as an additional type.
+ * Deliberately not Product/Offer/Review — no invented ratings or reviews.
+ */
 export function themeSchema(theme) {
   return {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
+    additionalType: 'https://schema.org/SoftwareApplication',
     name: theme.title,
     description: theme.shortDescription,
     url: absoluteUrl(`/themes/${theme.slug}`),
@@ -54,7 +58,26 @@ export function themeSchema(theme) {
     genre: theme.categoryName,
     keywords: [theme.technologyName, theme.categoryName, 'website theme', 'template'].join(', '),
     isAccessibleForFree: true,
+    applicationCategory: 'WebApplication',
     publisher: { '@type': 'Organization', name: siteConfig.name, url: siteConfig.url },
+  };
+}
+
+/** Generic ItemList for taxonomy indexes and similar listing pages. */
+export function itemListSchema({ name, description, path, items }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name,
+    description,
+    url: absoluteUrl(path),
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      url: absoluteUrl(item.href),
+    })),
   };
 }
 

@@ -148,14 +148,14 @@
   --measure: 72ch; /* readable line length for long-form text only */
   --card-min-width: 250px;
   --header-height: 64px;
-  --header-offset: 16px; /* gap between the floating header bar and the viewport edge */
-  --header-space: calc(var(--header-height) + 2 * var(--header-offset)); /* room reserved above page content */
+  --header-offset: 0px; /* unused; kept so older calc() references stay valid */
+  --header-space: var(--header-height); /* sticky header height; used for hero pull-up and stick offsets */
 }
 
 @media (max-width: 640px) {
   :root {
     --header-height: 56px;
-    --header-offset: 10px;
+    --header-offset: 0px;
   }
 }
 

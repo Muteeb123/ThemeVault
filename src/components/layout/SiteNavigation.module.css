@@ -155,10 +155,6 @@
   border-color: var(--color-on-dark-muted);
 }
 
-.cta {
-  min-height: 40px;
-}
-
 .menuButton {
   display: none;
 }
@@ -206,11 +202,5 @@
 
   .menuButton {
     display: grid;
-  }
-}
-
-@media (max-width: 640px) {
-  .cta {
-    display: none;
   }
 }

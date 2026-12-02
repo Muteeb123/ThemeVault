@@ -6,7 +6,6 @@ import Form from 'next/form';
 import { usePathname } from 'next/navigation';
 import { Menu, Search, X } from 'lucide-react';
 import Modal from '@/components/common/Modal';
-import { ButtonLink } from '@/components/common/Button';
 import formStyles from '@/components/filters/SearchForm.module.css';
 import styles from './SiteNavigation.module.css';
 
@@ -109,9 +108,6 @@ export default function SiteNavigation({ links, siteName }) {
         >
           <Search size={19} aria-hidden="true" />
         </button>
-        <ButtonLink href="/themes" className={styles.cta}>
-          Explore themes
-        </ButtonLink>
         <button
           type="button"
           className={`${styles.iconButton} ${styles.menuButton}`}
