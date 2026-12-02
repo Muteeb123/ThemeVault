@@ -5,7 +5,9 @@ import '@/styles/tokens.css';
 import '@/styles/globals.css';
 
 const verification = {
-  ...(process.env.GOOGLE_SITE_VERIFICATION && { google: process.env.GOOGLE_SITE_VERIFICATION }),
+  ...((process.env.GOOGLE_SITE_VERIFICATION || siteConfig.seo.googleSiteVerification) && {
+    google: process.env.GOOGLE_SITE_VERIFICATION || siteConfig.seo.googleSiteVerification,
+  }),
   ...(process.env.YANDEX_VERIFICATION && { yandex: process.env.YANDEX_VERIFICATION }),
   ...(process.env.BING_SITE_VERIFICATION && { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }),
 };

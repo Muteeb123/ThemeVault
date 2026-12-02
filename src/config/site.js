@@ -58,6 +58,8 @@ export const siteConfig = {
     ],
     ogImage: '/opengraph-image',
     twitterHandle: '',
+    // Google Search Console ownership token (public; rendered as a meta tag). GOOGLE_SITE_VERIFICATION overrides it.
+    googleSiteVerification: 'LVIgu5hMU8NOaBm9YOMDDSKc_64lucJ5j_K3_C0ExeY',
   },
 
   copyright: {
