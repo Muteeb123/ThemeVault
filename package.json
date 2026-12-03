@@ -16,6 +16,7 @@
     "themes:import": "node --import ./scripts/lib/node-hooks.mjs scripts/themes-import.mjs",
     "themes:remove-demo": "node scripts/themes-remove-demo.mjs",
     "themes:optimize-media": "node --import ./scripts/lib/node-hooks.mjs scripts/themes-optimize-media.mjs",
+    "seo:apply": "node scripts/apply-theme-seo.mjs",
     "catalog:copy-to-supabase": "node scripts/import-local-to-supabase.mjs"
   },
   "dependencies": {

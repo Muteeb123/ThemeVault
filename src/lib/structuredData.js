@@ -47,8 +47,7 @@ export function themeSchema(theme, { description, keywords } = {}) {
   const url = absoluteUrl(`/themes/${theme.slug}`);
   return {
     '@context': 'https://schema.org',
-    '@type': 'CreativeWork',
-    additionalType: 'https://schema.org/SoftwareApplication',
+    '@type': ['SoftwareApplication', 'CreativeWork'],
     '@id': `${url}#theme`,
     name: theme.title,
     headline: `${theme.title} – free ${theme.technologyName} theme`,
@@ -67,7 +66,11 @@ export function themeSchema(theme, { description, keywords } = {}) {
     about: [theme.technologyName, theme.categoryName],
     keywords: (keywords ?? [theme.technologyName, theme.categoryName, 'website theme', 'template']).join(', '),
     isAccessibleForFree: true,
-    applicationCategory: 'WebApplication',
+    applicationCategory: 'DesignApplication',
+    ...(theme.technology === 'wordpress' && { operatingSystem: 'WordPress' }),
+    url,
+    downloadUrl: url,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url },
     ...(theme.license?.name && { usageInfo: `${theme.license.name}. ${theme.license.summary ?? ''}`.trim() }),
     ...(theme.file?.format && { encodingFormat: theme.file.format }),
     publisher: { '@type': 'Organization', name: siteConfig.name, url: siteConfig.url },

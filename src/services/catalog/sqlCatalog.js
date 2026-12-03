@@ -60,6 +60,10 @@ function toPublicTheme(row, children) {
     slug: row.slug,
     title: row.title,
     shortDescription: row.short_description,
+    // Stored, hand-reviewed SEO copy (migration 005). Null for themes without it: seoContent.js then generates copy.
+    seo: row.seo_title && row.seo_article
+      ? { title: row.seo_title, description: row.seo_description, keywords: parseJson(row.seo_keywords, []), article: parseJson(row.seo_article, []), faqs: parseJson(row.seo_faqs, []) }
+      : null,
     description: parseJson(row.description, []),
     category: row.category_slug,
     technology: row.technology_slug,

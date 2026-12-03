@@ -117,6 +117,7 @@ function shortFeatures(theme, count = 3) {
 
 /** <title> text (the root template appends " | ThemeVault"). Picks the longest variant that fits ~60 chars. */
 export function themeMetaTitle(theme) {
+  if (theme.seo?.title) return theme.seo.title;
   const { tech, product } = themeTerms(theme);
   const candidates = [
     `${theme.title} – Free ${titleCase(product)} Download`,
@@ -128,6 +129,7 @@ export function themeMetaTitle(theme) {
 }
 
 export function themeMetaDescription(theme) {
+  if (theme.seo?.description) return theme.seo.description;
   const { product } = themeTerms(theme);
   const features = shortFeatures(theme, 2).map((feature) => lowerFirst(feature));
   const withFeatures = features.length ? ` with ${joinList(features)}` : '';
@@ -135,6 +137,7 @@ export function themeMetaDescription(theme) {
 }
 
 export function themeKeywords(theme) {
+  if (theme.seo?.keywords?.length) return theme.seo.keywords;
   const { tech, category, product } = themeTerms(theme);
   return [
     `${theme.title} free download`,
@@ -149,6 +152,7 @@ export function themeKeywords(theme) {
 
 /** Long-form "about this free theme" copy: [{ heading, paragraphs: string[], list?: string[] }]. */
 export function themeArticle(theme) {
+  if (theme.seo?.article?.length) return theme.seo.article;
   const { tech, category, product } = themeTerms(theme);
   const features = theme.features.slice(0, 6);
   const sections = [];
@@ -203,6 +207,7 @@ export function themeArticle(theme) {
 
 /** Per-theme FAQ (rendered on the page and as FAQPage structured data). */
 export function themeFaqs(theme) {
+  if (theme.seo?.faqs?.length) return theme.seo.faqs.map((faq, index) => ({ id: `faq-${index + 1}`, ...faq }));
   const { tech, product } = themeTerms(theme);
   const faqs = [
     {
