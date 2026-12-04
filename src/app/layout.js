@@ -43,6 +43,8 @@ export const metadata = {
     ...(siteConfig.seo.twitterHandle && { site: siteConfig.seo.twitterHandle }),
   },
   formatDetection: { telephone: false, email: false, address: false },
+  // Monetag site ownership verification: renders <meta name="monetag" content="..."> in <head>.
+  other: { monetag: '076963766318bd54df9cb172194b16e7' },
 };
 
 export const viewport = {
