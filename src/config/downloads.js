@@ -15,6 +15,8 @@ export const downloadConfig = {
     preparingAd: 'Loading a short ad…',
     adRequired: 'We could not confirm the ad for this download. Please start the download again and let the short ad finish.',
     adExpired: 'The ad step timed out. Please start the download again.',
+    noAdTitle: 'No ads available',
+    noAd: 'No ads are available right now. You can continue straight to your download.',
     started: 'Your download has started. If nothing happens, try again — each link works once and expires after 5 minutes.',
   },
 };

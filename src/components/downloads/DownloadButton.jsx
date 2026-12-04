@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { CircleAlert, CircleCheck, Download, LoaderCircle } from 'lucide-react';
+import { CircleAlert, CircleCheck, Download, LoaderCircle, Megaphone } from 'lucide-react';
 import Button from '@/components/common/Button';
 import Modal from '@/components/common/Modal';
 import { downloadConfig } from '@/config/downloads';
@@ -62,6 +62,7 @@ export default function DownloadButton({ slug, themeTitle, adMode = 'off' }) {
     setState({ status: 'preparing', message: messages.preparingAd });
     const { response, data } = await post('/api/ads/sessions', { slug });
     if (response.status === 409 && data.reason === 'ads_off') return requestToken(); // settings changed since the page was built
+    if (data.reason === 'no_ad_available' || response.status >= 500) return setState({ status: 'no_ad', message: messages.noAd });
     if (!response.ok || !data.ok) return showFailure(data);
     attempt.current += 1;
     advancing.current = false;
@@ -74,6 +75,16 @@ export default function DownloadButton({ slug, themeTitle, adMode = 'off' }) {
     try {
       if (adMode === 'off') await requestToken();
       else await startAd();
+    } catch {
+      // Network failure while loading the ad: offer the download instead of a dead end.
+      if (adMode === 'off') setState({ status: 'error', message: messages.error });
+      else setState({ status: 'no_ad', message: messages.noAd });
+    }
+  }
+
+  async function continueWithoutAd() {
+    try {
+      await requestToken();
     } catch {
       setState({ status: 'error', message: messages.error });
     }
@@ -159,6 +170,20 @@ export default function DownloadButton({ slug, themeTitle, adMode = 'off' }) {
         <p className={styles.hint}>
           Ads keep {themeTitle} and every other theme free. <Link href="/how-downloads-work">How downloads work</Link>
         </p>
+      </Modal>
+
+      <Modal open={state.status === 'no_ad'} onClose={reset} title={messages.noAdTitle} icon={<Megaphone size={20} aria-hidden="true" />}>
+        <div className={styles.message} role="status">
+          <p>{state.message}</p>
+        </div>
+        <div className={styles.actions}>
+          <Button variant="secondary" onClick={reset}>
+            Cancel
+          </Button>
+          <Button onClick={continueWithoutAd} data-autofocus>
+            Continue to download
+          </Button>
+        </div>
       </Modal>
 
       <Modal open={isOpen} onClose={reset} title={title} icon={<CircleAlert size={20} aria-hidden="true" />}>

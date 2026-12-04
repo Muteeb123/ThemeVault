@@ -26,7 +26,9 @@ export function parseAdSettingsForm(formData, providers) {
   }
   if (values.provider === 'test' && !values.testMode) errors.testMode = 'The built-in test provider always runs in test mode.';
   if (values.requireAdForDownload && !values.placementDownload) values.placementDownload = true; // requiring the ad implies showing it
-  if (provider && !provider.supports?.rewarded && values.placementDownload) {
+  // A provider without a download format hands the download step to the Monetag Direct Link when it is configured.
+  const downloadFallback = providers.find((item) => item.id === 'monetag-direct' && item.configured);
+  if (provider && !provider.supports?.rewarded && values.placementDownload && !downloadFallback) {
     errors.provider = `${provider.name} has no download-step ad. Turn off the download step and "Require a verified ad" to use it.`;
   }
   return { values, errors };

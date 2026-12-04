@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import styles from './Button.module.css';
 
-function classes({ variant = 'primary', size, block, iconOnly, className }) {
+export function classes({ variant = 'primary', size, block, iconOnly, className }) {
   return [styles.button, styles[variant], size === 'large' && styles.large, block && styles.block, iconOnly && styles.iconOnly, className]
     .filter(Boolean)
     .join(' ');

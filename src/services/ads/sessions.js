@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { isDbConfigured, query } from '@/lib/db';
 import { clientIpFrom } from '@/lib/http';
 import { anonymize, hashToken } from '@/lib/downloads/tokens';
-import { getProvider } from './registry';
+import { getDownloadProvider, getProvider } from './registry';
 import { adModes, getAdSettings } from './settings';
 
 /**
@@ -53,8 +53,8 @@ export async function startAdSession(slug, request) {
   const settings = await getAdSettings();
   const modes = adModes(settings);
   if (modes.download === 'off') return fail(409, 'ads_off', 'Ads are not enabled for downloads.');
-  const provider = getProvider(settings.provider);
-  if (!provider?.isConfigured() || !provider.supports.rewarded) return fail(503, 'provider_unavailable', 'The ad provider is not available right now.');
+  const provider = getDownloadProvider(settings.provider);
+  if (!provider) return fail(503, 'no_ad_available', 'No ads are available right now.');
 
   const [theme] = await query(
     `SELECT t.id, t.slug FROM themes t
